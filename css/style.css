@@ -1732,6 +1732,127 @@ select.form-select-lg:focus {
     flex-shrink: 0;
 }
 
+/* Login Pages Carousel Fix - Full Height Images */
+.login-row {
+    min-height: 100vh;
+}
+
+.login-row .carousel,
+.login-row .carousel-inner,
+.login-row .carousel-item {
+    height: 100% !important;
+}
+
+.login-row .carousel-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    animation: carouselZoom 9s ease-in-out infinite;
+}
+
+/* Animation zoom pour carousel */
+@keyframes carouselZoom {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.15);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.login-row .carousel-item.active img {
+    animation: carouselZoomActive 4.5s ease-out forwards;
+}
+
+@keyframes carouselZoomActive {
+    0% {
+        transform: scale(1);
+    }
+    100% {
+        transform: scale(1.15);
+    }
+}
+
+/* Role selection cards animations */
+.role-selection-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.role-selection-card:hover {
+    transform: translateX(8px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,.15) !important;
+    background-color: #f9fafb !important;
+}
+
+.role-icon-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.role-selection-card:hover .role-icon-circle {
+    transform: scale(1.1) rotate(5deg);
+}
+
+/* Carousel Indicators Style */
+.carousel-indicators [data-bs-target] {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    background-color: transparent;
+    opacity: 0.7;
+    transition: all 0.3s ease;
+}
+
+.carousel-indicators [data-bs-target].active {
+    width: 40px;
+    border-radius: 6px;
+    background-color: white;
+    opacity: 1;
+}
+
+/* Carousel Controls Enhancement */
+.carousel-control-prev,
+.carousel-control-next {
+    width: 60px;
+    transition: opacity 0.3s ease;
+}
+
+.carousel-control-prev:hover,
+.carousel-control-next:hover {
+    opacity: 1 !important;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+}
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.role-selection-card:hover .role-icon-circle {
+    transform: scale(1.1) rotate(5deg);
+}
+
 .movement-icon.entry {
     background: linear-gradient(135deg, #d1fae5, #a7f3d0);
     color: #10b981;

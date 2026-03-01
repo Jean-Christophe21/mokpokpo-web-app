@@ -1,114 +1,308 @@
 <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portail de Connexion - Mokpokpo</title>
+    <title>Mokpokpo - Plateforme de Gestion Agricole</title>
     <link rel="stylesheet" href="css/css_bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="css/style.css">
     <style>
-        .role-card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            cursor: pointer;
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        .role-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        .animate-delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .animate-delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .animate-delay-3 { animation-delay: 0.3s; opacity: 0; }
+        .animate-delay-4 { animation-delay: 0.4s; opacity: 0; }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .role-selection-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .role-selection-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .role-selection-card:hover::before {
+            left: 100%;
+        }
+        
+        .feature-badge-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .col-4:hover .feature-badge-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .glass-badge {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
     </style>
 </head>
 <body class="login-page">
-
-    <!-- Navbar -->
-    <nav class="navbar navbar-light bg-white border-bottom fixed-top shadow-sm">
-        <div class="container justify-content-center">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
-                <div class="brand-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-                    </svg>
+    <div class="container-fluid p-0">
+        <div class="row g-0 login-row">
+            <!-- Left Panel (Carousel) -->
+            <div class="col-lg-7 d-none d-lg-block position-relative p-0 overflow-hidden" style="height: 100vh;">
+                <div id="mainCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4500" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+                    <div class="carousel-inner" style="height: 100%;">
+                        <div class="carousel-item active" style="height: 100%;">
+                            <img src="image/img9.png" class="d-block" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;" alt="Gestion agricole moderne">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(0, 0, 0, 0.45)); z-index: 1;"></div>
+                        </div>
+                        <div class="carousel-item" style="height: 100%;">
+                            <img src="image/img7.png" class="d-block" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;" alt="Production agricole">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(0, 0, 0, 0.45)); z-index: 1;"></div>
+                        </div>
+                        <div class="carousel-item" style="height: 100%;">
+                            <img src="image/img8.png" class="d-block" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;" alt="Innovation agricole">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(0, 0, 0, 0.45)); z-index: 1;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Carousel Indicators -->
+                    <div class="carousel-indicators" style="z-index: 20; bottom: 2rem;">
+                        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                    </div>
+                    
+                    <!-- Carousel Controls -->
+                    <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev" style="z-index: 20; opacity: 0.7;">
+                        <span class="carousel-control-prev-icon" aria-hidden="true" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));"></span>
+                        <span class="visually-hidden">Précédent</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next" style="z-index: 20; opacity: 0.7;">
+                        <span class="carousel-control-next-icon" aria-hidden="true" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));"></span>
+                        <span class="visually-hidden">Suivant</span>
+                    </button>
                 </div>
-                <span class="fw-bold">Mokpokpo</span>
-            </a>
-        </div>
-    </nav>
-
-    <!-- Background Decorations -->
-    <div class="login-bg-decoration decoration-1"></div>
-    <div class="login-bg-decoration decoration-2"></div>
-
-    <div class="container d-flex flex-column justify-content-center align-items-center min-vh-100 py-5" style="padding-top: 100px !important;">
-        
-        <div class="text-center mb-5 animate-fade-in">
-            <h1 class="fw-bold display-5 mb-3">Bienvenue sur Mokpokpo</h1>
-            <p class="text-muted lead">S�lectionnez votre espace de connexion</p>
-        </div>
-
-        <div class="row g-4 justify-content-center w-100 animate-slide-up" style="max-width: 1000px;">
-            
-            <!-- Administrateur -->
-            <div class="col-md-4">
-                <a href="admin-login.html" class="text-decoration-none text-dark">
-                    <div class="card h-100 border-0 shadow-lg role-card">
-                        <div class="card-body p-5 text-center d-flex flex-column align-items-center">
-                            <div class="login-logo-container mb-4" style="background: linear-gradient(135deg, #ef4444, #f87171);">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white">
-                                    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5a3 3 0 1 1-3 3 3 3 0 0 1 3-3zm0 13a8 8 0 0 1-6-2.7A6 6 0 0 1 12 14a6 6 0 0 1 6 3.3A8 8 0 0 1 12 20z"/>
-                                </svg>
-                            </div>
-                            <h3 class="h4 fw-bold mb-3">Administrateur</h3>
-                            <p class="text-muted mb-4 small">Acc�dez au panneau d'administration global et gestion utilisateurs</p>
-                            <span class="btn btn-outline-danger btn-sm rounded-pill px-4 mt-auto">Se connecter &rarr;</span>
+                
+                <!-- Overlay Content -->
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; max-width: 650px; text-align: center; color: white; z-index: 20; padding: 0 2rem;">
+                    <div class="mb-5 float-animation">
+                        <div class="glass-badge" style="padding: 28px; border-radius: 50%; display: inline-block; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                            </svg>
                         </div>
                     </div>
-                </a>
+                    <h1 style="font-size: 4rem; font-weight: 900; margin-bottom: 1.5rem; text-shadow: 0 4px 30px rgba(0,0,0,0.4); letter-spacing: -1px; line-height: 1.1;">Bienvenue chez<br><span class="gradient-text" style="background: linear-gradient(135deg, #ffffff, #a7f3d0); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Mokpokpo</span></h1>
+                    <p style="font-size: 1.4rem; font-weight: 300; opacity: 0.98; line-height: 1.7; text-shadow: 0 2px 10px rgba(0,0,0,0.3);">Plateforme intelligente de gestion agricole.<br>Optimisez vos stocks, ventes et production.</p>
+                </div>
             </div>
 
-            <!-- Commercial -->
-            <div class="col-md-4">
-                <a href="commercial-login.html" class="text-decoration-none text-dark">
-                    <div class="card h-100 border-0 shadow-lg role-card">
-                        <div class="card-body p-5 text-center d-flex flex-column align-items-center">
-                            <div class="login-logo-container mb-4" style="background: linear-gradient(135deg, #f59e0b, #fde68a);">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white">
-                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                                </svg>
-                            </div>
-                            <h3 class="h4 fw-bold mb-3">Commercial</h3>
-                            <p class="text-muted mb-4 small">G�rez les ventes, les clients et les commandes en cours</p>
-                            <span class="btn btn-outline-warning btn-sm rounded-pill px-4 mt-auto" style="color: #d97706; border-color: #d97706;">Se connecter &rarr;</span>
+            <!-- Right Panel (Roles Selection) -->
+            <div class="col-lg-5 shadow-lg" style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 50%, #ffffff 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 3rem 2rem; overflow-y: auto;">
+                <div style="max-width: 500px; width: 100%;">
+                    <!-- Mobile Logo -->
+                    <div class="d-lg-none text-center mb-5">
+                        <div style="display: inline-flex; align-items: center; gap: 0.75rem; background: linear-gradient(135deg, #16a34a, #22c55e); padding: 1rem 2rem; border-radius: 50px; box-shadow: 0 4px 20px rgba(22, 163, 74, 0.3);">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                            </svg>
+                            <span style="font-weight: 800; font-size: 1.6rem; color: white;">Mokpokpo</span>
                         </div>
                     </div>
-                </a>
-            </div>
+                    
+                    <div class="text-center mb-5">
+                        <h2 class="fw-bold text-dark mb-3" style="font-size: 2.2rem; letter-spacing: -0.5px;">Accédez à votre espace</h2>
+                        <p class="text-muted" style="font-size: 1.1rem; line-height: 1.6;">Sélectionnez votre rôle pour commencer</p>
+                    </div>
 
-            <!-- Gestionnaire de Stock -->
-            <div class="col-md-4">
-                <a href="stock-login.html" class="text-decoration-none text-dark">
-                    <div class="card h-100 border-0 shadow-lg role-card">
-                        <div class="card-body p-5 text-center d-flex flex-column align-items-center">
-                            <div class="login-logo-container mb-4" style="background: linear-gradient(135deg, #a855f7, #d8b4fe);">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white">
-                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                                </svg>
+                    <!-- Admin Card -->
+                    <a href="admin-login.html" class="text-decoration-none d-block mb-3 animate-fadeInUp animate-delay-1">
+                        <div class="role-selection-card card border-0 shadow-sm p-4 rounded-4" style="border-left: 4px solid #ef4444 !important;">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="role-icon-circle" style="background: linear-gradient(135deg, #ef4444, #f87171); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5a3 3 0 1 1-3 3 3 3 0 0 1 3-3zm0 13a8 8 0 0 1-6-2.7A6 6 0 0 1 12 14a6 6 0 0 1 6 3.3A8 8 0 0 1 12 20z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1 fw-bold text-dark" style="font-size: 1.2rem;">Administrateur</h5>
+                                    <p class="text-muted small mb-0" style="font-size: 0.9rem;">Gestion complète du système</p>
+                                </div>
+                                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </div>
                             </div>
-                            <h3 class="h4 fw-bold mb-3">Gestion Stock</h3>
-                            <p class="text-muted mb-4 small">Suivez les niveaux de stock, les entr�es et les sorties</p>
-                            <span class="btn btn-outline-primary btn-sm rounded-pill px-4 mt-auto" style="border-color: #a855f7; color: #a855f7;">Se connecter &rarr;</span>
+                        </div>
+                    </a>
+
+                    <!-- Stock Manager Card -->
+                    <a href="stock-login.html" class="text-decoration-none d-block mb-3 animate-fadeInUp animate-delay-2">
+                        <div class="role-selection-card card border-0 shadow-sm p-4 rounded-4" style="border-left: 4px solid #a855f7 !important;">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="role-icon-circle" style="background: linear-gradient(135deg, #a855f7, #d8b4fe); box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                    </svg>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1 fw-bold text-dark" style="font-size: 1.2rem;">Gestion de Stock</h5>
+                                    <p class="text-muted small mb-0" style="font-size: 0.9rem;">Suivi des inventaires et récoltes</p>
+                                </div>
+                                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #faf5ff, #f3e8ff); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2.5">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Commercial Card -->
+                    <a href="commercial-login.html" class="text-decoration-none d-block mb-3 animate-fadeInUp animate-delay-3">
+                        <div class="role-selection-card card border-0 shadow-sm p-4 rounded-4" style="border-left: 4px solid #f59e0b !important;">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="role-icon-circle" style="background: linear-gradient(135deg, #f59e0b, #fde68a); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                    </svg>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1 fw-bold text-dark" style="font-size: 1.2rem;">Commercial</h5>
+                                    <p class="text-muted small mb-0" style="font-size: 0.9rem;">Gestion des ventes et commandes</p>
+                                </div>
+                                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #fffbeb, #fef3c7); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Client Card -->
+                    <a href="https://mokpokpo-web-site1.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-decoration-none d-block mb-4 animate-fadeInUp animate-delay-4">
+                        <div class="role-selection-card card border-0 shadow-sm p-4 rounded-4" style="border-left: 4px solid #10b981 !important;">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="role-icon-circle" style="background: linear-gradient(135deg, #10b981, #6ee7b7); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1 fw-bold text-dark" style="font-size: 1.2rem;">Espace Client</h5>
+                                    <p class="text-muted small mb-0" style="font-size: 0.9rem;">Commandez vos produits frais</p>
+                                </div>
+                                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5">
+                                        <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Features Section -->
+                    <div style="margin-top: 3.5rem; padding: 2rem; background: linear-gradient(135deg, #f8f9fa, #ffffff); border-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                        <p class="text-muted small fw-bold mb-3 text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">Pourquoi Mokpokpo ?</p>
+                        <div class="row g-4 text-center">
+                            <div class="col-4">
+                                <div class="feature-badge-icon" style="background: linear-gradient(135deg, #10b981, #6ee7b7); width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                    </svg>
+                                </div>
+                                <p class="small fw-bold text-dark mb-1" style="font-size: 0.95rem;">Temps Réel</p>
+                                <p class="small text-muted mb-0" style="font-size: 0.8rem;">Instantané</p>
+                            </div>
+                            <div class="col-4">
+                                <div class="feature-badge-icon" style="background: linear-gradient(135deg, #3b82f6, #93c5fd); width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                </div>
+                                <p class="small fw-bold text-dark mb-1" style="font-size: 0.95rem;">Sécurisé</p>
+                                <p class="small text-muted mb-0" style="font-size: 0.8rem;">Protégé 24/7</p>
+                            </div>
+                            <div class="col-4">
+                                <div class="feature-badge-icon" style="background: linear-gradient(135deg, #f59e0b, #fbbf24); width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25);">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="9" cy="7" r="4"></circle>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                    </svg>
+                                </div>
+                                <p class="small fw-bold text-dark mb-1" style="font-size: 0.95rem;">Collaboratif</p>
+                                <p class="small text-muted mb-0" style="font-size: 0.8rem;">Équipe unie</p>
+                            </div>
                         </div>
                     </div>
-                </a>
-            </div>
 
+                    <!-- Footer -->
+                    <div style="margin-top: 3rem; text-align: center; padding-top: 2rem; border-top: 1px solid #e5e7eb;">
+                        <p class="text-muted mb-2" style="font-size: 0.9rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1" style="vertical-align: middle;">
+                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                            </svg>
+                            <span class="fw-semibold">Mokpokpo</span>
+                        </p>
+                        <p class="text-muted small mb-0" style="font-size: 0.85rem;">© 2024 • Ferme Intelligente • Togo</p>
+                    </div>
+                </div>
+            </div>
         </div>
-
     </div>
 
-    <!-- Bootstrap Bundle with Popper -->
     <script src="js/js_bootstrap/bootstrap.bundle.min.js"></script>
 </body>
 </html>
