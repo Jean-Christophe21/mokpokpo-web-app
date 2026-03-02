@@ -3,7 +3,7 @@ const API_URL = 'https://bd-mokpokokpo.onrender.com';
 
 // Role-based redirect mapping
 const ROLE_REDIRECTS = {
-    'ADMIN': 'admin.html',
+    'ADMIN': 'admin-dashboard.html',
     'GEST_STOCK': 'stock-dashboard.html',
     'GEST_COMMERCIAL': 'commercial-dashboard.html',
     'CLIENT': 'dashboard.html'
@@ -14,7 +14,7 @@ const TEMPORARY_SESSION_ROLES = ['ADMIN', 'GEST_STOCK', 'GEST_COMMERCIAL'];
 
 // Pages accessible by each role
 const ROLE_PAGES = {
-    'ADMIN': ['admin.html', 'admin-login.html', 'index.html'],
+    'ADMIN': ['admin-dashboard.html', 'admin-login.html', 'index.html'],
     'GEST_STOCK': ['stock-dashboard.html', 'stock-login.html', 'index.html'],
     'GEST_COMMERCIAL': ['commercial-dashboard.html', 'commercial-login.html', 'index.html'],
     'CLIENT': ['dashboard.html', 'index.html']

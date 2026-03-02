@@ -104,19 +104,19 @@ const AdminDashboard = {
   },
   
   /**
-   * Switch between sections
+   * Switch between sections with modern animations
    * @param {string} sectionName - Section to show
    */
   switchSection(sectionName) {
     // Hide all sections
     document.querySelectorAll('.dashboard-section').forEach(section => {
-      section.style.display = 'none';
+      section.classList.remove('active');
     });
     
     // Show target section
     const targetSection = document.getElementById(`${sectionName}-section`);
     if (targetSection) {
-      targetSection.style.display = 'block';
+      targetSection.classList.add('active');
     }
     
     // Update navigation active state
@@ -126,6 +126,32 @@ const AdminDashboard = {
         item.classList.add('active');
       }
     });
+    
+    // Update page title
+    const titles = {
+      overview: 'Tableau de Bord',
+      users: 'Gestion des Utilisateurs',
+      products: 'Catalogue Produits',
+      stocks: 'Gestion des Stocks',
+      orders: 'Gestion des Commandes',
+      analytics: 'Analytics',
+      reports: 'Rapports',
+      settings: 'Paramètres'
+    };
+    
+    const badges = {
+      overview: 'Vue d\'ensemble',
+      users: 'Utilisateurs',
+      products: 'Produits',
+      stocks: 'Stocks',
+      orders: 'Commandes',
+      analytics: 'Analytics',
+      reports: 'Rapports',
+      settings: 'Système'
+    };
+    
+    setElement('pageTitle', titles[sectionName] || 'Tableau de Bord');
+    setElement('sectionBadge', badges[sectionName] || 'Vue d\'ensemble');
     
     // Load section data if needed
     this.loadSectionData(sectionName);

@@ -7,48 +7,496 @@
     <link rel="stylesheet" href="css/css_bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard-components.css">
+    <style>
+        /* Commercial Dashboard Styles - Same as Admin */
+        body {
+            background: #f0f3f7;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* ===== SIDEBAR ===== */
+        .commercial-sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a202c 0%, #0f1419 100%);
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .commercial-sidebar .sidebar-header {
+            padding: 1.5rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .commercial-sidebar .workspace-badge {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .commercial-sidebar .workspace-badge svg {
+            width: 36px;
+            height: 36px;
+            stroke: #f59e0b;
+            filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.2));
+        }
+        
+        .commercial-sidebar .workspace-name {
+            font-size: 1.375rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.02em;
+        }
+        
+        .commercial-sidebar .workspace-label {
+            display: inline-block;
+            padding: 0.25rem 0.875rem;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.375rem;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+        }
+        
+        .commercial-sidebar .sidebar-search {
+            display: none;
+        }
+        
+        .commercial-sidebar .sidebar-nav {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.15) transparent;
+        }
+        
+        .commercial-sidebar .sidebar-nav::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .commercial-sidebar .sidebar-nav::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.15);
+            border-radius: 3px;
+        }
+        
+        .commercial-sidebar .nav-section-title {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.35);
+            margin: 1.5rem 0 0.75rem;
+            padding: 0 0.75rem;
+        }
+        
+        .commercial-sidebar .nav-section-title:first-child {
+            margin-top: 0;
+        }
+        
+        .commercial-sidebar .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            padding: 0.875rem 0.875rem;
+            color: rgba(255,255,255,0.65);
+            text-decoration: none;
+            border-radius: var(--radius-lg);
+            transition: all 0.2s ease;
+            margin-bottom: 0.375rem;
+            position: relative;
+            font-weight: 500;
+            font-size: 0.9375rem;
+        }
+        
+        .commercial-sidebar .nav-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+            color: white;
+            transform: translateX(2px);
+        }
+        
+        .commercial-sidebar .nav-item.active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+        }
+        
+        .commercial-sidebar .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: -1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 60%;
+            background: #f59e0b;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .commercial-sidebar .nav-item svg {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+        
+        .commercial-sidebar .nav-label {
+            flex: 1;
+        }
+        
+        .commercial-sidebar .nav-badge {
+            padding: 0.125rem 0.625rem;
+            background: #f59e0b;
+            color: white;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            min-width: 24px;
+            text-align: center;
+        }
+        
+        .commercial-sidebar .sidebar-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            background: rgba(0,0,0,0.15);
+        }
+        
+        .commercial-sidebar .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            padding: 0.875rem;
+            background: rgba(245, 158, 11, 0.08);
+            border-radius: var(--radius-lg);
+            transition: all 0.2s;
+        }
+        
+        .commercial-sidebar .user-profile:hover {
+            background: rgba(245, 158, 11, 0.12);
+        }
+        
+        .commercial-sidebar .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+        }
+        
+        .commercial-sidebar .user-avatar svg {
+            width: 22px;
+            height: 22px;
+            stroke: white;
+        }
+        
+        .commercial-sidebar .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .commercial-sidebar .user-name {
+            font-weight: 700;
+            font-size: 0.9375rem;
+            color: white;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-bottom: 0.125rem;
+        }
+        
+        .commercial-sidebar .user-role {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.5);
+            font-weight: 500;
+        }
+        
+        .commercial-sidebar .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.15);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .commercial-sidebar .btn-icon:hover {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: #f59e0b;
+        }
+        
+        .commercial-sidebar .btn-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        /* ===== MAIN CONTENT ===== */
+        .commercial-main {
+            margin-left: 280px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .commercial-topbar {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0.875rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        
+        .commercial-topbar h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .commercial-topbar h1 .title-badge {
+            padding: 0.25rem 0.75rem;
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #b45309;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .commercial-topbar .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .commercial-content {
+            flex: 1;
+            padding: 2rem;
+        }
+        
+        .dashboard-section {
+            display: none;
+        }
+        
+        .dashboard-section.active {
+            display: block;
+        }
+        
+        /* ===== STATS GRID ===== */
+        .stats-grid-commercial {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.75rem;
+            margin-bottom: 2.5rem;
+        }
+        
+        .stat-card-commercial {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #f3f4f6;
+        }
+        
+        .stat-card-commercial::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient);
+        }
+        
+        .stat-card-commercial:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.08);
+        }
+        
+        .stat-card-commercial .stat-value {
+            font-size: 2.25rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.375rem;
+            color: #1f2937;
+        }
+        
+        .stat-card-commercial .stat-label {
+            font-size: 0.9375rem;
+            color: #6b7280;
+            font-weight: 600;
+        }
+        
+        /* ===== TABLE CARD ===== */
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #f3f4f6;
+            overflow: hidden;
+        }
+        
+        .table-card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #f9fafb, white);
+        }
+        
+        .table-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0;
+        }
+        
+        .table-subtitle {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin: 0.375rem 0 0;
+        }
+        
+        .table-card-body {
+            padding: 1.5rem 2rem;
+        }
+        
+        .table-filters {
+            display: flex;
+            gap: 0.75rem;
+            padding: 1rem 2rem 0;
+            border-top: 1px solid #e5e7eb;
+            flex-wrap: wrap;
+        }
+        
+        .filter-chip {
+            padding: 0.5rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 9999px;
+            background: white;
+            color: #6b7280;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        
+        .filter-chip:hover {
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+        
+        .filter-chip.active {
+            background: #f59e0b;
+            color: white;
+            border-color: #f59e0b;
+        }
+        
+        .filter-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.375rem;
+        }
+        
+        .filter-count {
+            padding: 0.25rem 0.5rem;
+            background: rgba(245, 158, 11, 0.1);
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 991px) {
+            .commercial-sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .commercial-sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .commercial-main {
+                margin-left: 0;
+            }
+            
+            .commercial-content {
+                padding: 1.5rem;
+            }
+            
+            .commercial-topbar {
+                padding: 0.75rem 1.5rem;
+            }
+            
+            .stats-grid-commercial {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <!-- Sidebar -->
-    <aside class="dashboard-sidebar commercial" id="sidebar">
-        <!-- Logo -->
+    <!-- Commercial Sidebar -->
+    <aside class="commercial-sidebar" id="commercialSidebar">
         <div class="sidebar-header">
             <div class="workspace-badge">
-                <svg width="28" height="28" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10 Z"/>
-                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                <svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                 </svg>
                 <div>
                     <div class="workspace-name">Mokpokpo</div>
-                    <div class="workspace-label">Commercial</div>
+                    <div class="workspace-label">COMMERCIAL</div>
                 </div>
             </div>
         </div>
         
-        <!-- Search -->
-        <div class="sidebar-search">
-            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <path d="m21 21-4.35-4.35"></path>
-            </svg>
-            <input type="text" placeholder="Rechercher... ⌘K">
-        </div>
-        
-        <!-- Navigation -->
         <nav class="sidebar-nav">
+            <div class="nav-section-title">Menu Principal</div>
+            
             <a href="#overview" class="nav-item active" data-section="overview">
-                <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="7" height="7"></rect>
                     <rect x="14" y="3" width="7" height="7"></rect>
                     <rect x="14" y="14" width="7" height="7"></rect>
                     <rect x="3" y="14" width="7" height="7"></rect>
                 </svg>
-                <span class="nav-label">Dashboard</span>
+                <span class="nav-label">Vue d'ensemble</span>
             </a>
             
             <a href="#products" class="nav-item" data-section="products">
-                <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="1" x2="12" y2="23"></line>
                     <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                 </svg>
@@ -56,7 +504,7 @@
             </a>
             
             <a href="#orders" class="nav-item" data-section="orders">
-                <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
                     <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                 </svg>
@@ -65,7 +513,7 @@
             </a>
             
             <a href="#reservations" class="nav-item" data-section="reservations">
-                <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                     <line x1="16" y1="2" x2="16" y2="6"></line>
                     <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -76,7 +524,7 @@
             </a>
             
             <a href="#sales" class="nav-item" data-section="sales">
-                <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="20" x2="12" y2="10"></line>
                     <line x1="18" y1="20" x2="18" y2="4"></line>
                     <line x1="6" y1="20" x2="6" y2="16"></line>
@@ -85,7 +533,6 @@
             </a>
         </nav>
         
-        <!-- User Profile -->
         <div class="sidebar-footer">
             <div class="user-profile">
                 <div class="user-avatar">
@@ -95,135 +542,74 @@
                     </svg>
                 </div>
                 <div class="user-info">
-                    <div class="user-name" id="userName">Commercial</div>
+                    <div class="user-name" id="sidebarUserName">Commercial</div>
                     <div class="user-role">Gestionnaire Commercial</div>
                 </div>
+                <button class="btn-icon" onclick="CommercialDashboard.logout()" title="Déconnexion">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </button>
             </div>
         </div>
     </aside>
 
-    <!-- Main Container -->
-    <main class="dashboard-container">
-        <!-- Top Navbar -->
-        <nav class="top-navbar">
-            <div class="navbar-content">
-                <div class="navbar-left">
-                    <h1 class="page-title">Dashboard Commercial</h1>
-                    <p class="page-subtitle">Gestion des ventes et commandes</p>
-                </div>
-                <div class="navbar-right">
-                    <div class="navbar-search">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <path d="m21 21-4.35-4.35"></path>
-                        </svg>
-                        <input type="text" placeholder="Rechercher...">
-                    </div>
-                    <button class="icon-button" title="Notifications">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                        </svg>
-                        <span class="notification-badge" style="display:none;">0</span>
-                    </button>
-                    <div class="user-menu">
-                        <div class="user-avatar">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                        </div>
-                        <div class="user-info">
-                            <div class="user-name" id="userNameNav">Commercial</div>
-                            <div class="user-role-small">Gestionnaire</div>
-                        </div>
-                    </div>
-                    <button class="btn-logout" onclick="CommercialDashboard.logout()" title="Déconnexion">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                            <polyline points="16 17 21 12 16 7"></polyline>
-                            <line x1="21" y1="12" x2="9" y2="12"></line>
-                        </svg>
-                    </button>
-                </div>
+    <!-- Main Content -->
+    <main class="commercial-main">
+        <!-- Top Bar -->
+        <div class="commercial-topbar">
+            <h1>
+                <span id="pageTitle">Tableau de Bord</span>
+                <span class="title-badge" id="sectionBadge">Vue d'ensemble</span>
+            </h1>
+            <div class="topbar-actions">
+                <button class="btn btn-outline-secondary" onclick="CommercialDashboard.refreshCurrentSection()" title="Actualiser">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                    </svg>
+                </button>
+                <button class="btn btn-danger" onclick="CommercialDashboard.logout()">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    Déconnexion
+                </button>
             </div>
-        </nav>
-
-        <!-- Dashboard Content -->
-        <div class="dashboard-main">
-            <!-- Overview Section -->
-            <div id="overview-section" class="dashboard-section">
-                <!-- Stats Cards -->
-                <div class="stats-grid">
-                    <div class="stat-card stat-success">
-                        <div class="stat-card-header">
-                            <div class="stat-icon stat-icon-success">
-                                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                                </svg>
-                            </div>
-                            <div class="stat-trend stat-trend-positive">
-                                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-                                    <polyline points="17 6 23 6 23 12"></polyline>
-                                </svg>
-                                <span>+12%</span>
-                            </div>
-                        </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="commercial-content">
+            <!-- OVERVIEW SECTION -->
+            <div id="overview-section" class="dashboard-section active">
+                <!-- Stats Grid -->
+                <div class="stats-grid-commercial">
+                    <div class="stat-card-commercial" style="--gradient: linear-gradient(135deg, #f59e0b, #d97706);">
                         <div class="stat-value" id="totalOrders">0</div>
                         <div class="stat-label">Commandes Actives</div>
-                        <div class="stat-meta">En attente de traitement</div>
+                        <p style="font-size: 0.875rem; color: #6b7280; margin-top: 0.5rem;">En attente de traitement</p>
                     </div>
-
-                    <div class="stat-card stat-warning">
-                        <div class="stat-card-header">
-                            <div class="stat-icon stat-icon-warning">
-                                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                                </svg>
-                            </div>
-                        </div>
+                    
+                    <div class="stat-card-commercial" style="--gradient: linear-gradient(135deg, #ec4899, #db2777);">
                         <div class="stat-value" id="totalReservations">0</div>
                         <div class="stat-label">Réservations</div>
-                        <div class="stat-meta">À confirmer</div>
+                        <p style="font-size: 0.875rem; color: #6b7280; margin-top: 0.5rem;">À confirmer</p>
                     </div>
-
-                    <div class="stat-card stat-info">
-                        <div class="stat-card-header">
-                            <div class="stat-icon stat-icon-info">
-                                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="12" y1="1" x2="12" y2="23"></line>
-                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                                </svg>
-                            </div>
-                            <div class="stat-trend stat-trend-positive">
-                                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-                                    <polyline points="17 6 23 6 23 12"></polyline>
-                                </svg>
-                                <span>+18%</span>
-                            </div>
-                        </div>
+                    
+                    <div class="stat-card-commercial" style="--gradient: linear-gradient(135deg, #3b82f6, #2563eb);">
                         <div class="stat-value" id="monthlySales">0</div>
                         <div class="stat-label">CA du Mois</div>
-                        <div class="stat-meta">Chiffre d'affaires</div>
+                        <p style="font-size: 0.875rem; color: #6b7280; margin-top: 0.5rem;">Chiffre d'affaires</p>
                     </div>
-
-                    <div class="stat-card stat-primary">
-                        <div class="stat-card-header">
-                            <div class="stat-icon stat-icon-primary">
-                                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                                </svg>
-                            </div>
-                        </div>
+                    
+                    <div class="stat-card-commercial" style="--gradient: linear-gradient(135deg, #10b981, #059669);">
                         <div class="stat-value" id="totalProducts">0</div>
                         <div class="stat-label">Produits</div>
-                        <div class="stat-meta">Au catalogue</div>
+                        <p style="font-size: 0.875rem; color: #6b7280; margin-top: 0.5rem;">Au catalogue</p>
                     </div>
                 </div>
 
@@ -234,8 +620,8 @@
                             <h3 class="table-title">Activité Récente</h3>
                             <p class="table-subtitle">Dernières actions commerciales</p>
                         </div>
-                        <button class="btn-secondary" onclick="CommercialDashboard.loadRecentActivity()">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <button class="btn btn-outline-primary btn-sm" onclick="CommercialDashboard.loadRecentActivity()">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="23 4 23 10 17 10"></polyline>
                                 <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
                             </svg>
@@ -255,15 +641,8 @@
                             </thead>
                             <tbody id="activityList">
                                 <tr>
-                                    <td colspan="5" class="empty-state">
-                                        <div class="empty-state-icon">
-                                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <circle cx="12" cy="12" r="10"></circle>
-                                                <line x1="12" y1="8" x2="12" y2="12"></line>
-                                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                            </svg>
-                                        </div>
-                                        <p>Chargement des activités...</p>
+                                    <td colspan="5" class="text-center py-5">
+                                        <p class="text-muted mb-0">Chargement des activités...</p>
                                     </td>
                                 </tr>
                             </tbody>
@@ -272,15 +651,15 @@
                 </div>
             </div>
 
-            <!-- Products Section -->
-            <div id="products-section" class="dashboard-section" style="display:none;">
+            <!-- PRODUCTS SECTION -->
+            <div id="products-section" class="dashboard-section">
                 <div class="table-card">
                     <div class="table-card-header">
                         <div>
                             <h3 class="table-title">Gestion des Prix</h3>
                             <p class="table-subtitle">Modifier les prix des produits</p>
                         </div>
-                        <button class="btn-primary" onclick="CommercialDashboard.loadProducts()">
+                        <button class="btn btn-primary" onclick="CommercialDashboard.loadProducts()">
                             <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="23 4 23 10 17 10"></polyline>
                                 <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
@@ -301,15 +680,8 @@
                             </thead>
                             <tbody id="productsList">
                                 <tr>
-                                    <td colspan="5" class="empty-state">
-                                        <div class="empty-state-icon">
-                                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <circle cx="12" cy="12" r="10"></circle>
-                                                <line x1="12" y1="8" x2="12" y2="12"></line>
-                                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                            </svg>
-                                        </div>
-                                        <p>Chargement des produits...</p>
+                                    <td colspan="5" class="text-center py-5">
+                                        <p class="text-muted mb-0">Chargement des produits...</p>
                                     </td>
                                 </tr>
                             </tbody>
@@ -318,46 +690,46 @@
                 </div>
             </div>
 
-            <!-- Orders Section -->
-            <div id="orders-section" class="dashboard-section" style="display:none;">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">Commandes</h2>
-                        <p class="section-description">Gérer et traiter les commandes clients</p>
-                    </div>
-                    <button class="btn-primary" onclick="CommercialDashboard.loadOrders()">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                        </svg>
-                        Actualiser
-                    </button>
-                </div>
-
-                <!-- Filter Chips -->
-                <div class="filter-chips">
-                    <button class="filter-chip active" data-filter="all">
-                        Toutes
-                        <span class="filter-count" id="allOrdersCount">0</span>
-                    </button>
-                    <button class="filter-chip" data-filter="EN_ATTENTE">
-                        <span class="status-dot status-warning"></span>
-                        En attente
-                        <span class="filter-count" id="pendingOrdersCount">0</span>
-                    </button>
-                    <button class="filter-chip" data-filter="LIVREE">
-                        <span class="status-dot status-success"></span>
-                        Livrées
-                        <span class="filter-count" id="deliveredOrdersCount">0</span>
-                    </button>
-                    <button class="filter-chip" data-filter="ANNULEE">
-                        <span class="status-dot status-danger"></span>
-                        Annulées
-                        <span class="filter-count" id="cancelledOrdersCount">0</span>
-                    </button>
-                </div>
-
+            <!-- ORDERS SECTION -->
+            <div id="orders-section" class="dashboard-section">
                 <div class="table-card">
+                    <div class="table-card-header">
+                        <div>
+                            <h3 class="table-title">Gestion des Commandes</h3>
+                            <p class="table-subtitle">Gérer et traiter les commandes clients</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="CommercialDashboard.loadOrders()">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                            </svg>
+                            Actualiser
+                        </button>
+                    </div>
+                    
+                    <!-- Order Filters -->
+                    <div class="table-filters">
+                        <button class="filter-chip active" data-filter="all-orders">
+                            Toutes <span class="filter-count" id="allOrdersCount">0</span>
+                        </button>
+                        <button class="filter-chip" data-filter="EN_ATTENTE">
+                            <span class="filter-dot" style="background: #f59e0b;"></span>
+                            En attente <span class="filter-count" id="pendingOrdersCount">0</span>
+                        </button>
+                        <button class="filter-chip" data-filter="EN_PREPARATION">
+                            <span class="filter-dot" style="background: #3b82f6;"></span>
+                            En préparation <span class="filter-count" id="preparingOrdersCount">0</span>
+                        </button>
+                        <button class="filter-chip" data-filter="LIVREE">
+                            <span class="filter-dot" style="background: #10b981;"></span>
+                            Livrées <span class="filter-count" id="deliveredOrdersCount">0</span>
+                        </button>
+                        <button class="filter-chip" data-filter="ANNULEE">
+                            <span class="filter-dot" style="background: #9ca3af;"></span>
+                            Annulées <span class="filter-count" id="cancelledOrdersCount">0</span>
+                        </button>
+                    </div>
+                    
                     <div class="table-responsive">
                         <table class="modern-table">
                             <thead>
@@ -372,15 +744,8 @@
                             </thead>
                             <tbody id="ordersList">
                                 <tr>
-                                    <td colspan="6" class="empty-state">
-                                        <div class="empty-state-icon">
-                                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <circle cx="12" cy="12" r="10"></circle>
-                                                <line x1="12" y1="8" x2="12" y2="12"></line>
-                                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                            </svg>
-                                        </div>
-                                        <p>Chargement des commandes...</p>
+                                    <td colspan="6" class="text-center py-5">
+                                        <p class="text-muted mb-0">Chargement des commandes...</p>
                                     </td>
                                 </tr>
                             </tbody>
@@ -389,46 +754,42 @@
                 </div>
             </div>
 
-            <!-- Reservations Section -->
-            <div id="reservations-section" class="dashboard-section" style="display:none;">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">Réservations</h2>
-                        <p class="section-description">Gérer les réservations de produits</p>
-                    </div>
-                    <button class="btn-primary" onclick="CommercialDashboard.loadReservations()">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                        </svg>
-                        Actualiser
-                    </button>
-                </div>
-
-                <!-- Filter Chips -->
-                <div class="filter-chips">
-                    <button class="filter-chip active" data-filter="all-reservations">
-                        Toutes
-                        <span class="filter-count" id="allReservationsCount">0</span>
-                    </button>
-                    <button class="filter-chip" data-filter="EN_ATTENTE">
-                        <span class="status-dot status-warning"></span>
-                        En attente
-                        <span class="filter-count" id="pendingReservationsCount">0</span>
-                    </button>
-                    <button class="filter-chip" data-filter="CONFIRMEE">
-                        <span class="status-dot status-success"></span>
-                        Confirmées
-                        <span class="filter-count" id="confirmedReservationsCount">0</span>
-                    </button>
-                    <button class="filter-chip" data-filter="ANNULEE">
-                        <span class="status-dot status-danger"></span>
-                        Annulées
-                        <span class="filter-count" id="cancelledReservationsCount">0</span>
-                    </button>
-                </div>
-
+            <!-- RESERVATIONS SECTION -->
+            <div id="reservations-section" class="dashboard-section">
                 <div class="table-card">
+                    <div class="table-card-header">
+                        <div>
+                            <h3 class="table-title">Gestion des Réservations</h3>
+                            <p class="table-subtitle">Gérer les réservations de produits</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="CommercialDashboard.loadReservations()">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                            </svg>
+                            Actualiser
+                        </button>
+                    </div>
+                    
+                    <!-- Reservation Filters -->
+                    <div class="table-filters">
+                        <button class="filter-chip active" data-filter="all-reservations">
+                            Toutes <span class="filter-count" id="allReservationsCount">0</span>
+                        </button>
+                        <button class="filter-chip" data-filter="EN_ATTENTE">
+                            <span class="filter-dot" style="background: #f59e0b;"></span>
+                            En attente <span class="filter-count" id="pendingReservationsCount">0</span>
+                        </button>
+                        <button class="filter-chip" data-filter="CONFIRMEE">
+                            <span class="filter-dot" style="background: #10b981;"></span>
+                            Confirmées <span class="filter-count" id="confirmedReservationsCount">0</span>
+                        </button>
+                        <button class="filter-chip" data-filter="ANNULEE">
+                            <span class="filter-dot" style="background: #9ca3af;"></span>
+                            Annulées <span class="filter-count" id="cancelledReservationsCount">0</span>
+                        </button>
+                    </div>
+                    
                     <div class="table-responsive">
                         <table class="modern-table">
                             <thead>
@@ -444,15 +805,8 @@
                             </thead>
                             <tbody id="reservationsList">
                                 <tr>
-                                    <td colspan="7" class="empty-state">
-                                        <div class="empty-state-icon">
-                                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <circle cx="12" cy="12" r="10"></circle>
-                                                <line x1="12" y1="8" x2="12" y2="12"></line>
-                                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                            </svg>
-                                        </div>
-                                        <p>Chargement des réservations...</p>
+                                    <td colspan="7" class="text-center py-5">
+                                        <p class="text-muted mb-0">Chargement des réservations...</p>
                                     </td>
                                 </tr>
                             </tbody>
@@ -461,35 +815,22 @@
                 </div>
             </div>
 
-            <!-- Sales Section -->
-            <div id="sales-section" class="dashboard-section" style="display:none;">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">Statistiques de Ventes</h2>
-                        <p class="section-description">Analyse des ventes par période</p>
-                    </div>
-                </div>
-
-                <!-- Date Filters -->
-                <div class="filters-row">
-                    <div class="filter-group">
-                        <label class="filter-label">Date de début</label>
-                        <input type="date" class="filter-input" id="startDate">
-                    </div>
-                    <div class="filter-group">
-                        <label class="filter-label">Date de fin</label>
-                        <input type="date" class="filter-input" id="endDate">
-                    </div>
-                    <button class="btn-primary" onclick="CommercialDashboard.loadSalesStats()" style="margin-top: 24px;">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <path d="m21 21-4.35-4.35"></path>
-                        </svg>
-                        Rechercher
-                    </button>
-                </div>
-
+            <!-- SALES SECTION -->
+            <div id="sales-section" class="dashboard-section">
                 <div class="table-card">
+                    <div class="table-card-header">
+                        <div>
+                            <h3 class="table-title">Statistiques de Ventes</h3>
+                            <p class="table-subtitle">Analyse des ventes par période</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="CommercialDashboard.loadSalesStats()">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                            </svg>
+                            Actualiser
+                        </button>
+                    </div>
                     <div class="table-responsive">
                         <table class="modern-table">
                             <thead>
@@ -503,14 +844,8 @@
                             </thead>
                             <tbody id="salesStatsList">
                                 <tr>
-                                    <td colspan="5" class="empty-state">
-                                        <div class="empty-state-icon">
-                                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <circle cx="11" cy="11" r="8"></circle>
-                                                <path d="m21 21-4.35-4.35"></path>
-                                            </svg>
-                                        </div>
-                                        <p>Sélectionnez une période pour voir les statistiques</p>
+                                    <td colspan="5" class="text-center py-5">
+                                        <p class="text-muted mb-0">Sélectionnez une période pour voir les statistiques</p>
                                     </td>
                                 </tr>
                             </tbody>
@@ -518,45 +853,43 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Predictions Section -->
-            <div id="predictions-section" class="dashboard-section" style="display:none;">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">Prédictions de Ventes (IA)</h2>
-                        <p class="section-description">Analyses prédictives basées sur l'IA</p>
-                    </div>
-                    <button class="btn-primary" onclick="CommercialDashboard.loadSalesPredictions()">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                        </svg>
-                        Actualiser
-                    </button>
-                </div>
-
-                <div id="salesPredictionsList">
-                    <div class="empty-state">
-                        <div class="empty-state-icon">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-                                <polyline points="17 6 23 6 23 12"></polyline>
-                            </svg>
-                        </div>
-                        <p>Chargement des prédictions...</p>
-                    </div>
-                </div>
-            </div>
         </div>
     </main>
 
-    <!-- Toast Container -->
-    <div id="toast-container"></div>
-
     <script src="js/js_bootstrap/bootstrap.bundle.min.js"></script>
     <script src="js/config.js"></script>
-    <script src="js/auth.js"></script>
     <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/commercial-dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const navItems = document.querySelectorAll('[data-section]');
+            const sections = document.querySelectorAll('.dashboard-section');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = item.dataset.section + '-section';
+                    
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    sections.forEach(sec => sec.classList.remove('active'));
+                    
+                    item.classList.add('active');
+                    document.getElementById(sectionId).classList.add('active');
+                    
+                    const titles = {
+                        'overview': 'Vue d\'ensemble',
+                        'products': 'Prix Produits',
+                        'orders': 'Commandes',
+                        'reservations': 'Réservations',
+                        'sales': 'Statistiques'
+                    };
+                    
+                    document.getElementById('pageTitle').textContent = titles[item.dataset.section] || 'Dashboard';
+                });
+            });
+        });
+    </script>
 </body>
 </html>
+
