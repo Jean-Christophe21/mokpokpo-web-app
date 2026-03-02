@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -353,7 +353,49 @@
             color: #6b7280;
             font-weight: 600;
         }
-        
+
+        .inventory-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .inventory-summary-card {
+            background: #fff;
+            border: 1px solid #f3f4f6;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .inventory-summary-card .value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1f2937;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .inventory-summary-card .label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        #harvestForm button[type="submit"] {
+            height: 44px;
+            border-radius: 10px;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+        }
+
+        #harvestForm button[type="submit"] svg {
+            width: 16px;
+            height: 16px;
+            margin-right: 0.35rem;
+        }
+
         /* ===== TABLE CARD ===== */
         .table-card {
             background: white;
@@ -643,11 +685,26 @@
 
             <!-- STOCKS SECTION -->
             <div id="stocks-section" class="dashboard-section">
+                <div class="inventory-summary-grid">
+                    <div class="inventory-summary-card">
+                        <div class="value" id="inventoryInStockCount">0</div>
+                        <div class="label">Produits en stock</div>
+                    </div>
+                    <div class="inventory-summary-card">
+                        <div class="value" id="inventoryLowStockCount">0</div>
+                        <div class="label">Stock bas</div>
+                    </div>
+                    <div class="inventory-summary-card">
+                        <div class="value" id="inventoryOutOfStockCount">0</div>
+                        <div class="label">Ruptures</div>
+                    </div>
+                </div>
+
                 <div class="table-card">
                     <div class="table-card-header">
                         <div>
                             <h3 class="table-title">Niveaux de Stock</h3>
-                            <p class="table-subtitle">Gestion de l'inventaire</p>
+                            <p class="table-subtitle">Gestion de l'inventaire • <span id="productsCount">0</span> produit(s)</p>
                         </div>
                         <button class="btn btn-primary" onclick="StockDashboard.refreshStocks()">
                             <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -797,30 +854,61 @@
 
             <!-- ALERTS SECTION -->
             <div id="alerts-section" class="dashboard-section">
+                <div class="inventory-summary-grid" style="margin-bottom:1rem;">
+                    <div class="inventory-summary-card">
+                        <div class="value" id="alertJauneCount">0</div>
+                        <div class="label">JAUNE (J-90)</div>
+                    </div>
+                    <div class="inventory-summary-card">
+                        <div class="value" id="alertOrangeCount">0</div>
+                        <div class="label">ORANGE (J-60)</div>
+                    </div>
+                    <div class="inventory-summary-card">
+                        <div class="value" id="alertRougeCount">0</div>
+                        <div class="label">ROUGE (J-30)</div>
+                    </div>
+                    <div class="inventory-summary-card">
+                        <div class="value" id="alertExpireCount">0</div>
+                        <div class="label">EXPIRÉS</div>
+                    </div>
+                </div>
+
                 <div class="table-card">
                     <div class="table-card-header">
                         <div>
-                            <h3 class="table-title">Alertes de Stock</h3>
-                            <p class="table-subtitle">Produits nécessitant une action</p>
+                            <h3 class="table-title">Alertes d'Expiration</h3>
+                            <p class="table-subtitle">Suivi des lots proches de l'expiration • <span id="alertsCount">0</span> alerte(s)</p>
                         </div>
-                        <button class="btn btn-primary" onclick="StockDashboard.refreshAlerts()">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="23 4 23 10 17 10"></polyline>
-                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                            </svg>
-                            Actualiser
-                        </button>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-secondary" id="scanExpirationAlertsBtn">Scanner</button>
+                            <button class="btn btn-outline-secondary" id="cleanExpirationAlertsBtn">Nettoyer</button>
+                            <button class="btn btn-primary" onclick="StockDashboard.refreshAlerts()">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                                </svg>
+                                Actualiser
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-filters">
+                        <button class="filter-chip active" data-alert-filter="all">Tous</button>
+                        <button class="filter-chip" data-alert-filter="JAUNE">JAUNE</button>
+                        <button class="filter-chip" data-alert-filter="ORANGE">ORANGE</button>
+                        <button class="filter-chip" data-alert-filter="ROUGE">ROUGE</button>
+                        <button class="filter-chip" data-alert-filter="EXPIRE">EXPIRÉS</button>
                     </div>
                     
                     <div class="table-responsive">
                         <table class="modern-table">
                             <thead>
                                 <tr>
-                                    <th>Produit</th>
-                                    <th>Stock Actuel</th>
-                                    <th>Seuil Mini</th>
-                                    <th>Manquant</th>
-                                    <th>Priorité</th>
+                                    <th>Type</th>
+                                    <th>Lot / Produit</th>
+                                    <th>Date Expiration</th>
+                                    <th>Jours Restants</th>
+                                    <th>Quantité</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -874,3 +962,4 @@
     </script>
 </body>
 </html>
+

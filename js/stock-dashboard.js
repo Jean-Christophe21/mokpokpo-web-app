@@ -15,10 +15,14 @@ const StockDashboard = {
     stockRows: [],
     apiAlerts: [],
     alerts: [],
+    expirationAlerts: [],
+    expirationDashboard: null,
     movements: [],
     harvests: [],
     productStockMap: new Map(),
-    currentFilter: 'all',
+    currentStockFilter: 'all',
+    currentMovementFilter: 'all',
+    currentAlertFilter: 'all',
     currentSection: 'overview',
     isLoading: false
   },
@@ -32,7 +36,7 @@ const StockDashboard = {
    * Initialize the dashboard
    */
   async init() {
-    console.log('?? Stock Dashboard Initializing...');
+    console.log('Stock Dashboard Initializing...');
 
     // Check authentication
     if (!this.checkAuth()) {
@@ -48,7 +52,7 @@ const StockDashboard = {
     // Setup auto-refresh (every 30 seconds)
     setInterval(() => this.refreshCurrentSection(), 30000);
 
-    console.log('? Stock Dashboard Ready');
+    console.log('Stock Dashboard Ready');
   },
 
   /**
@@ -98,20 +102,49 @@ const StockDashboard = {
       });
     });
 
-    // Filters
-    const filterChips = document.querySelectorAll('.filter-chip');
-    filterChips.forEach(chip => {
+    // Stocks filters
+    const stockFilterChips = document.querySelectorAll('#stocks-section .filter-chip[data-filter]');
+    stockFilterChips.forEach(chip => {
       chip.addEventListener('click', () => {
-        const parent = chip.parentElement;
-        if (!parent) return;
-
-        parent.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        stockFilterChips.forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
-
-        this.state.currentFilter = chip.dataset.filter || 'all';
-        this.applyFilter();
+        this.state.currentStockFilter = chip.dataset.filter || 'all';
+        if (this.state.currentSection === 'stocks') this.renderProducts();
       });
     });
+
+    // Movements filters
+    const movementFilterChips = document.querySelectorAll('#movements-section .filter-chip[data-filter]');
+    movementFilterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        movementFilterChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        this.state.currentMovementFilter = chip.dataset.filter || 'all';
+        if (this.state.currentSection === 'movements') this.renderMovements();
+      });
+    });
+
+    // Expiration alerts filters
+    const alertFilterChips = document.querySelectorAll('#alerts-section .filter-chip[data-alert-filter]');
+    alertFilterChips.forEach(chip => {
+      chip.addEventListener('click', async () => {
+        alertFilterChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        this.state.currentAlertFilter = chip.dataset.alertFilter || 'all';
+        await this.loadExpirationAlerts(this.state.currentAlertFilter);
+        this.renderAlerts(this.state.expirationAlerts);
+      });
+    });
+
+    const scanBtn = document.getElementById('scanExpirationAlertsBtn');
+    if (scanBtn) {
+      scanBtn.addEventListener('click', () => this.scanExpirationAlerts());
+    }
+
+    const cleanBtn = document.getElementById('cleanExpirationAlertsBtn');
+    if (cleanBtn) {
+      cleanBtn.addEventListener('click', () => this.cleanExpirationAlerts());
+    }
 
     // Harvest Form
     const harvestForm = document.getElementById('harvestForm');
@@ -209,6 +242,14 @@ const StockDashboard = {
       this.loadStockAlerts().catch((e) => {
         this.state.apiAlerts = [];
         errors.push(`Alertes: ${e.message}`);
+      }),
+      this.loadExpirationDashboard().catch((e) => {
+        this.state.expirationDashboard = null;
+        errors.push(`Dashboard alertes expiration: ${e.message}`);
+      }),
+      this.loadExpirationAlerts().catch((e) => {
+        this.state.expirationAlerts = [];
+        errors.push(`Alertes expiration: ${e.message}`);
       })
     ];
 
@@ -252,7 +293,8 @@ const StockDashboard = {
         this.renderMovements();
         break;
       case 'alerts':
-        this.renderAlerts(this.state.alerts);
+        this.renderExpirationDashboard();
+        this.renderAlerts(this.state.expirationAlerts);
         break;
       default:
         break;
@@ -375,6 +417,67 @@ const StockDashboard = {
     }));
   },
 
+  normalizeAlertType(type) {
+    if (!type) return 'JAUNE';
+    const value = String(type).toUpperCase().replace('É', 'E');
+    if (value.includes('EXPIRE')) return 'EXPIRE';
+    if (value.includes('ROUGE')) return 'ROUGE';
+    if (value.includes('ORANGE')) return 'ORANGE';
+    return 'JAUNE';
+  },
+
+  async loadExpirationAlerts(filter = 'all') {
+    const query = filter && filter !== 'all' ? `?type_alerte=${encodeURIComponent(filter)}` : '';
+    const data = await this.apiRequest(`/alertes/expirations${query}`);
+
+    const list = Array.isArray(data)
+      ? data
+      : (Array.isArray(data?.items) ? data.items : (Array.isArray(data?.data) ? data.data : []));
+
+    this.state.expirationAlerts = list.map((a, idx) => {
+      const type = this.normalizeAlertType(a.type_alerte || a.couleur || a.niveau || a.alert_type);
+      return {
+        id_alerte: a.id_alerte ?? a.id ?? idx,
+        type_alerte: type,
+        message: a.message || a.description || '-',
+        numero_lot: a.numero_lot || a.lot_numero || a.lot?.numero_lot || '-',
+        id_produit: a.id_produit || a.produit?.id_produit || null,
+        produit_nom: a.nom_produit || a.produit_nom || a.produit?.nom_produit || `Produit #${a.id_produit ?? '-'}`,
+        quantite_restante: Number(a.quantite_restante ?? a.quantite_en_risque ?? a.quantite ?? 0),
+        date_expiration: a.date_expiration || a.lot?.date_expiration || null,
+        jours_avant_expiration: Number(a.jours_avant_expiration ?? a.jours_restant ?? 0),
+        date_alerte: a.date_alerte || a.date_creation || null
+      };
+    });
+  },
+
+  async loadExpirationDashboard() {
+    const data = await this.apiRequest('/alertes/dashboard');
+    this.state.expirationDashboard = data || null;
+  },
+
+  async scanExpirationAlerts() {
+    try {
+      await this.apiRequest('/alertes/scanner', { method: 'POST' });
+      showToast('Scan des alertes d’expiration terminé.', 'success');
+      await this.refreshAlerts();
+    } catch (error) {
+      console.error(error);
+      showToast(error.message || 'Erreur lors du scan des alertes.', 'error');
+    }
+  },
+
+  async cleanExpirationAlerts() {
+    try {
+      await this.apiRequest('/alertes/nettoyer', { method: 'POST' });
+      showToast('Nettoyage des alertes obsolètes terminé.', 'success');
+      await this.refreshAlerts();
+    } catch (error) {
+      console.error(error);
+      showToast(error.message || 'Erreur lors du nettoyage des alertes.', 'error');
+    }
+  },
+
   buildRelationsAndRows() {
     const productById = new Map(this.state.products.map((p) => [p.id_produit, p]));
 
@@ -478,6 +581,18 @@ const StockDashboard = {
       }));
   },
 
+  getLowStockThreshold(row) {
+    const seuil = Number(row?.seuil_minimal || 0);
+    return seuil > 0 ? seuil : 10;
+  },
+
+  getStockStatus(row) {
+    const qty = Number(row?.quantite || 0);
+    if (qty <= 0) return 'outofstock';
+    if (qty < this.getLowStockThreshold(row)) return 'lowstock';
+    return 'instock';
+  },
+
   updateStats() {
     // Total produits: fallback sur stockRows si produits indisponibles
     const totalProducts = this.state.products.length || this.state.stockRows.length;
@@ -488,6 +603,13 @@ const StockDashboard = {
 
     const totalValue = this.state.stockRows.reduce((sum, r) => sum + (r.valeur || 0), 0);
     setElement('totalValue', formatCurrency(totalValue));
+
+    const inventoryInStock = this.state.stockRows.filter((r) => this.getStockStatus(r) === 'instock').length;
+    const inventoryLowStock = this.state.stockRows.filter((r) => this.getStockStatus(r) === 'lowstock').length;
+    const inventoryOutOfStock = this.state.stockRows.filter((r) => this.getStockStatus(r) === 'outofstock').length;
+    setElement('inventoryInStockCount', inventoryInStock);
+    setElement('inventoryLowStockCount', inventoryLowStock);
+    setElement('inventoryOutOfStockCount', inventoryOutOfStock);
 
     const alertsBadge = document.getElementById('alertsBadge');
     if (alertsBadge) {
@@ -520,12 +642,12 @@ const StockDashboard = {
 
     let rows = [...this.state.stockRows];
 
-    if (this.state.currentFilter === 'lowstock') {
-      rows = rows.filter((r) => r.quantite > 0 && r.quantite < r.seuil_minimal);
-    } else if (this.state.currentFilter === 'outofstock') {
-      rows = rows.filter((r) => r.quantite === 0);
-    } else if (this.state.currentFilter === 'instock') {
-      rows = rows.filter((r) => r.quantite >= r.seuil_minimal);
+    if (this.state.currentStockFilter === 'lowstock') {
+      rows = rows.filter((r) => this.getStockStatus(r) === 'lowstock');
+    } else if (this.state.currentStockFilter === 'outofstock') {
+      rows = rows.filter((r) => this.getStockStatus(r) === 'outofstock');
+    } else if (this.state.currentStockFilter === 'instock') {
+      rows = rows.filter((r) => this.getStockStatus(r) === 'instock');
     }
 
     setElement('productsCount', rows.length);
@@ -544,11 +666,12 @@ const StockDashboard = {
     tbody.innerHTML = rows.map((r) => {
       let statusLabel = 'En stock';
       let statusClass = 'badge-success';
+      const status = this.getStockStatus(r);
 
-      if (r.quantite === 0) {
+      if (status === 'outofstock') {
         statusLabel = 'Rupture';
         statusClass = 'badge-danger';
-      } else if (r.quantite < r.seuil_minimal) {
+      } else if (status === 'lowstock') {
         statusLabel = 'Stock bas';
         statusClass = 'badge-warning';
       }
@@ -629,9 +752,9 @@ const StockDashboard = {
 
     let rows = [...this.state.movements];
 
-    if (this.state.currentFilter === 'entree') {
+    if (this.state.currentMovementFilter === 'entree') {
       rows = rows.filter((m) => m.type_mouvement === 'ENTREE');
-    } else if (this.state.currentFilter === 'sortie') {
+    } else if (this.state.currentMovementFilter === 'sortie') {
       rows = rows.filter((m) => m.type_mouvement === 'SORTIE');
     }
 
@@ -659,8 +782,32 @@ const StockDashboard = {
   },
 
   /**
+   * Render expiration dashboard summary
+   */
+  renderExpirationDashboard() {
+    const d = this.state.expirationDashboard || {};
+
+    const findCount = (keys) => {
+      for (const key of keys) {
+        if (d[key] != null) return Number(d[key]) || 0;
+      }
+      return 0;
+    };
+
+    const jaune = findCount(['jaune', 'total_jaune', 'jaune_count']);
+    const orange = findCount(['orange', 'total_orange', 'orange_count']);
+    const rouge = findCount(['rouge', 'total_rouge', 'rouge_count']);
+    const expire = findCount(['expire', 'expiré', 'total_expire', 'expire_count']);
+
+    setElement('alertJauneCount', jaune);
+    setElement('alertOrangeCount', orange);
+    setElement('alertRougeCount', rouge);
+    setElement('alertExpireCount', expire);
+  },
+
+  /**
    * Render alerts table
-   * @param {Array} alerts - Alert products
+   * @param {Array} alerts - Expiration alerts
    */
   renderAlerts(alerts) {
     const tbody = document.getElementById('alertsList');
@@ -672,53 +819,38 @@ const StockDashboard = {
       tbody.innerHTML = `
         <tr>
           <td colspan="6" class="text-center py-5">
-            <p class="text-muted mb-0">Aucune alerte stock.</p>
+            <p class="text-muted mb-0">Aucune alerte d'expiration.</p>
           </td>
         </tr>
       `;
       return;
     }
 
-    tbody.innerHTML = alerts.map((r) => {
-      const missing = Number(r.manquant ?? Math.max(0, (r.seuil_minimal || 0) - (r.quantite || 0)));
+    const typeMeta = {
+      JAUNE: { label: 'JAUNE (J-90)', badge: 'badge-info' },
+      ORANGE: { label: 'ORANGE (J-60)', badge: 'badge-warning' },
+      ROUGE: { label: 'ROUGE (J-30)', badge: 'badge-danger' },
+      EXPIRE: { label: 'EXPIRÉ', badge: 'badge-dark' }
+    };
 
-      let priority = 'Moyenne';
-      let priorityClass = 'badge-info';
-      if ((r.quantite || 0) === 0) {
-        priority = 'Critique';
-        priorityClass = 'badge-danger';
-      } else if ((r.quantite || 0) < (r.seuil_minimal || 0) / 2) {
-        priority = 'Élevée';
-        priorityClass = 'badge-warning';
-      }
-
-      const statusClass = r.statut === 'TRAITEE' ? 'badge-success' : 'badge-warning';
-
+    tbody.innerHTML = alerts.map((a) => {
+      const meta = typeMeta[a.type_alerte] || typeMeta.JAUNE;
       return `
         <tr>
           <td>
-            <div style="font-weight:600;">${r.nom}</div>
-            <div style="font-size:.75rem;color:var(--text-muted);">${r.type || '-'} • Produit #${r.id_produit ?? '-'}</div>
-            <div style="font-size:.75rem;color:#6b7280;margin-top:4px;"><strong>Alerte #${r.id_alerte ?? '-'}</strong> • ${r.message || '-'}</div>
-          </td>
-          <td style="font-weight:600;">${Number(r.quantite || 0).toFixed(2)}</td>
-          <td>
-            <div>${Number(r.seuil_minimal || 0).toFixed(2)}</div>
-            <div style="font-size:.75rem;color:var(--text-muted);">Déclencheur API: ${Number(r.seuil_declencheur || 0).toFixed(2)}</div>
-          </td>
-          <td style="font-weight:600;color:var(--danger);">${missing.toFixed(2)}</td>
-          <td>
-            <span class="badge ${priorityClass}" style="margin-right:6px;">${priority}</span>
-            <span class="badge ${statusClass}">${r.statut || 'NON_TRAITEE'}</span>
-            <div style="font-size:.75rem;color:var,--text-muted);margin-top:4px;">${formatDateTime(r.date_alerte)}</div>
+            <span class="badge ${meta.badge}">${meta.label}</span>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:4px;">Alerte #${a.id_alerte}</div>
           </td>
           <td>
-            <div class="d-flex flex-column gap-1">
-              <button class="btn btn-primary btn-sm" onclick="StockDashboard.quickHarvest(${r.id_produit ?? 0})">Approvisionner</button>
-              ${r.id_alerte != null
-                ? `<button class="btn btn-outline-secondary btn-sm" onclick="StockDashboard.deleteAlert(${r.id_alerte})">Supprimer alerte</button>`
-                : ''}
-            </div>
+            <div style="font-weight:600;">${a.produit_nom}</div>
+            <div style="font-size:.75rem;color:var(--text-muted);">Lot: ${a.numero_lot}</div>
+            <div style="font-size:.75rem;color:#6b7280;margin-top:4px;">${a.message || '-'}</div>
+          </td>
+          <td>${formatDate(a.date_expiration)}</td>
+          <td style="font-weight:600;">${Number(a.jours_avant_expiration || 0)}</td>
+          <td style="font-weight:600;">${Number(a.quantite_restante || 0).toFixed(2)}</td>
+          <td>
+            <button class="btn btn-primary btn-sm" onclick="StockDashboard.quickHarvest(${a.id_produit ?? 0})">Approvisionner</button>
           </td>
         </tr>
       `;
@@ -868,9 +1000,18 @@ const StockDashboard = {
    * Refresh alerts data
    */
   async refreshAlerts() {
-    await this.loadAllData();
-    this.renderAlerts(this.state.alerts);
-    showToast('Alertes actualisées', 'success');
+    try {
+      await Promise.all([
+        this.loadExpirationDashboard(),
+        this.loadExpirationAlerts(this.state.currentAlertFilter)
+      ]);
+      this.renderExpirationDashboard();
+      this.renderAlerts(this.state.expirationAlerts);
+      showToast('Alertes actualisées', 'success');
+    } catch (error) {
+      console.error(error);
+      showToast(error.message || 'Erreur lors du rafraîchissement des alertes.', 'error');
+    }
   },
 
   /**
