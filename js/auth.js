@@ -39,6 +39,15 @@ const LOGIN_PAGES = {
 // Cache for decoded tokens
 const tokenCache = new Map();
 
+function normalizeRole(role) {
+    if (!role) return '';
+    return String(role).toUpperCase().trim().replace(/^ROLE_/, '');
+}
+
+function rolesMatch(actualRole, expectedRole) {
+    return normalizeRole(actualRole) === normalizeRole(expectedRole);
+}
+
 // Get storage type based on role
 function getStorageType(role) {
     return TEMPORARY_SESSION_ROLES.includes(role) ? sessionStorage : localStorage;
@@ -46,52 +55,90 @@ function getStorageType(role) {
 
 // Get token from appropriate storage
 function getToken() {
-    return sessionStorage.getItem('token') || localStorage.getItem('token');
+    return sessionStorage.getItem('token')
+        || localStorage.getItem('token')
+        || sessionStorage.getItem('access_token')
+        || localStorage.getItem('access_token')
+        || sessionStorage.getItem('stock_token')
+        || localStorage.getItem('stock_token');
+}
+
+function readUserFromStorage(storage, key) {
+    const raw = storage.getItem(key);
+    if (!raw) return null;
+
+    try {
+        return JSON.parse(raw);
+    } catch (_) {
+        storage.removeItem(key);
+        return null;
+    }
 }
 
 // Get current user from appropriate storage
 function getCurrentUser() {
-    const sessionUser = sessionStorage.getItem('currentUser');
-    if (sessionUser) {
-        try {
-            return JSON.parse(sessionUser);
-        } catch (e) {
-            return null;
+    const fromSession = readUserFromStorage(sessionStorage, 'currentUser')
+        || readUserFromStorage(sessionStorage, 'user')
+        || readUserFromStorage(sessionStorage, 'stock_user');
+    if (fromSession) return fromSession;
+
+    const fromLocal = readUserFromStorage(localStorage, 'currentUser')
+        || readUserFromStorage(localStorage, 'user')
+        || readUserFromStorage(localStorage, 'stock_user');
+    if (fromLocal) return fromLocal;
+
+    const token = getToken();
+    if (token) {
+        const decoded = decodeJWT(token);
+        if (decoded) {
+            const rebuiltUser = extractUserFromToken(decoded, decoded.email || null);
+            if (rebuiltUser && rebuiltUser.role) {
+                saveAuthData(token, rebuiltUser);
+                return rebuiltUser;
+            }
         }
     }
-    
-    const localUser = localStorage.getItem('currentUser');
-    if (localUser) {
-        try {
-            return JSON.parse(localUser);
-        } catch (e) {
-            return null;
-        }
-    }
+
     return null;
 }
 
 // Save auth data to appropriate storage
 function saveAuthData(token, user) {
-    const storage = getStorageType(user.role);
-    storage.setItem('token', token);
-    storage.setItem('currentUser', JSON.stringify(user));
-    
-    // Clear from other storage to avoid conflicts
-    if (storage === sessionStorage) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('currentUser');
-    } else {
-        sessionStorage.removeItem('token');
-        sessionStorage.removeItem('currentUser');
-    }
+    const userJson = JSON.stringify(user);
+
+    sessionStorage.setItem('token', token);
+    sessionStorage.setItem('access_token', token);
+    sessionStorage.setItem('currentUser', userJson);
+    sessionStorage.setItem('user', userJson);
+
+    localStorage.setItem('token', token);
+    localStorage.setItem('access_token', token);
+    localStorage.setItem('currentUser', userJson);
+    localStorage.setItem('user', userJson);
+
+    // Stock-specific mirror keys for resilience on stock pages
+    sessionStorage.setItem('stock_token', token);
+    sessionStorage.setItem('stock_user', userJson);
+    localStorage.setItem('stock_token', token);
+    localStorage.setItem('stock_user', userJson);
 }
 
 // Clear all auth data
 function clearAuthData() {
-    sessionStorage.clear();
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('access_token');
+    sessionStorage.removeItem('currentUser');
+    sessionStorage.removeItem('user');
+    sessionStorage.removeItem('stock_token');
+    sessionStorage.removeItem('stock_user');
+    sessionStorage.removeItem('justLoggedIn');
+
     localStorage.removeItem('token');
+    localStorage.removeItem('access_token');
     localStorage.removeItem('currentUser');
+    localStorage.removeItem('user');
+    localStorage.removeItem('stock_token');
+    localStorage.removeItem('stock_user');
 }
 
 // Check if page is allowed for role
@@ -128,7 +175,7 @@ function decodeJWT(token) {
 // Extract user info from decoded token
 function extractUserFromToken(decodedToken, email) {
     const rawRole = decodedToken.role || decodedToken.user_role || decodedToken.type_utilisateur || decodedToken.type;
-    const normalizedRole = rawRole ? rawRole.toString().toUpperCase().trim() : null;
+    const normalizedRole = normalizeRole(rawRole);
     
     return {
         id: decodedToken.sub || decodedToken.user_id || decodedToken.id || decodedToken.id_utilisateur,
@@ -183,7 +230,7 @@ async function handleRoleLogin(form, expectedRole = null) {
                     throw new Error('Le token JWT ne contient pas d\'information de rôle');
                 }
                 
-                if (expectedRole && user.role !== expectedRole) {
+                if (expectedRole && !rolesMatch(user.role, expectedRole)) {
                     const roleName = ROLE_NAMES[expectedRole] || 'utilisateurs';
                     showLoginError(`Accès refusé. Cette page est réservée aux ${roleName}.`);
                     resetLoginButton(submitBtn);
@@ -261,7 +308,58 @@ function initAdminLogin() {
 
 function initStockLogin() {
     const form = document.getElementById('stockLoginForm');
-    if (form) handleRoleLogin(form, 'GEST_STOCK');
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const email = document.getElementById('email')?.value?.trim();
+        const password = document.getElementById('password')?.value;
+        const submitBtn = form.querySelector('button[type="submit"]');
+
+        if (!email || !password) {
+            showLoginError('Email et mot de passe requis');
+            return;
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Connexion...';
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ username: email, password })
+            });
+
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({ detail: 'Erreur inconnue' }));
+                throw new Error(getErrorMessage(response.status, data));
+            }
+
+            const data = await response.json();
+            const decodedToken = decodeJWT(data.access_token);
+            if (!decodedToken) {
+                throw new Error('Impossible de décoder le token JWT');
+            }
+
+            const user = extractUserFromToken(decodedToken, email);
+            if (!rolesMatch(user.role, 'GEST_STOCK')) {
+                throw new Error('Accès refusé. Cette page est réservée aux gestionnaires de stock.');
+            }
+
+            saveAuthData(data.access_token, user);
+            window.location.href = 'stock-dashboard.html';
+        } catch (error) {
+            showLoginError(error.message || 'Erreur de connexion');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Se connecter';
+            }
+        }
+    });
 }
 
 function initCommercialLogin() {
@@ -297,15 +395,15 @@ function checkPageAccess(requiredRole) {
         return false;
     }
     
-    if (requiredRole && currentUser.role !== requiredRole) {
+    if (requiredRole && !rolesMatch(currentUser.role, requiredRole)) {
         alert('Accès refusé. Vous n\'avez pas les permissions nécessaires.');
-        window.location.href = ROLE_REDIRECTS[currentUser.role] || 'index.html';
+        window.location.href = ROLE_REDIRECTS[normalizeRole(currentUser.role)] || 'index.html';
         return false;
     }
     
-    if (!isPageAllowedForRole(currentUser.role, currentPage)) {
+    if (!isPageAllowedForRole(normalizeRole(currentUser.role), currentPage)) {
         alert('Accès refusé. Cette page n\'est pas accessible avec votre rôle.');
-        window.location.href = ROLE_REDIRECTS[currentUser.role] || 'index.html';
+        window.location.href = ROLE_REDIRECTS[normalizeRole(currentUser.role)] || 'index.html';
         return false;
     }
     
@@ -328,9 +426,10 @@ function verifyAccess() {
     
     const currentUser = getCurrentUser();
     if (currentUser) {
-        if (!isPageAllowedForRole(currentUser.role, currentPage)) {
+        const normalizedUserRole = normalizeRole(currentUser.role);
+        if (!isPageAllowedForRole(normalizedUserRole, currentPage)) {
             alert('Accès refusé. Cette page n\'est pas accessible avec votre rôle.');
-            window.location.href = ROLE_REDIRECTS[currentUser.role] || 'index.html';
+            window.location.href = ROLE_REDIRECTS[normalizedUserRole] || 'index.html';
             return false;
         }
     }
