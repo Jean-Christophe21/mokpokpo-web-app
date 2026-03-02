@@ -11,6 +11,11 @@
 *.sln.docstates
 *.env
 
+# Mokpokpo temporary files
+*.backup
+*-temp.js
+*-temp.html
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 

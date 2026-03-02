@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panier - Mokpokpo</title>
+    <link rel="stylesheet" href="css/css_bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <div class="brand-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                    </svg>
+                </div>
+                Mokpokpo
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="products.html">Catalogue</a></li>
+                    <li class="nav-item"><a class="nav-link" href="about.html">À propos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="cart.html" class="btn btn-outline-primary position-relative border-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                        </svg>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success cart-badge" style="display: none;">0</span>
+                    </a>
+                    <div id="auth-links">
+                        <a href="login.html" class="btn btn-outline-primary">Connexion</a>
+                    </div>
+                    <div id="user-links" class="d-none">
+                        <a href="dashboard.html" class="btn btn-outline-primary">Mon Compte</a>
+                        <button onclick="logout()" class="btn btn-outline-danger">Déconnexion</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-5">
+        <div class="container">
+            <div class="mb-5">
+                <h1 class="display-4 fw-bold mb-3">Mon Panier</h1>
+                <p class="lead text-muted">Vérifiez vos articles avant de commander</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div id="cartItems">
+                                <div class="text-center py-5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-muted mb-3">
+                                        <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                                    </svg>
+                                    <p class="text-muted">Votre panier est vide</p>
+                                    <a href="products.html" class="btn btn-primary mt-3">Découvrir nos produits</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-4">Résumé</h5>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Sous-total</span>
+                                <span class="fw-semibold"><span id="subtotal">0</span> FCFA</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Livraison</span>
+                                <span class="fw-semibold">Gratuite</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-4">
+                                <span class="fw-bold">Total</span>
+                                <span class="fw-bold text-success fs-4"><span id="total">0</span> FCFA</span>
+                            </div>
+                            <button id="checkoutBtn" class="btn btn-primary w-100 btn-lg" onclick="proceedToCheckout()" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-2">
+                                    <polyline points="9 11 12 14 22 4"></polyline>
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                                </svg>
+                                Commander
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center text-lg-start mt-5">
+        <div class="container py-5">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="brand-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                            </svg>
+                        </div>
+                        <span class="fw-bold fs-5">Mokpokpo</span>
+                    </div>
+                    <p class="text-muted">Votre partenaire de confiance pour des produits agricoles naturels.</p>
+                </div>
+            </div>
+        </div>
+        <div class="border-top">
+            <div class="container py-3">
+                <p class="text-center text-muted mb-0">© 2025 Mokpokpo. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/js_bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        function displayCart() {
+            const cartItems = document.getElementById('cartItems');
+            const subtotalEl = document.getElementById('subtotal');
+            const totalEl = document.getElementById('total');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            
+            try {
+                const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                
+                if (cart.length === 0) {
+                    cartItems.innerHTML = '<div class="text-center py-5"><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-muted mb-3"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><p class="text-muted">Votre panier est vide</p><a href="products.html" class="btn btn-primary mt-3">Découvrir nos produits</a></div>';
+                    checkoutBtn.disabled = true;
+                    return;
+                }
+
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+                        <div class="rounded-3" style="width: 80px; height: 80px; background: linear-gradient(135deg, #f0fdf4, #dcfce7); display: flex; align-items: center; justify-content: center;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-1">${item.name}</h6>
+                            <p class="text-muted small mb-2">${item.price.toLocaleString('fr-FR')} FCFA</p>
+                            <div class="d-flex align-items-center gap-2">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity(${item.id}, -1)">?</button>
+                                <span class="fw-semibold px-3">${item.quantity}</span>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity(${item.id}, 1)">+</button>
+                                <button class="btn btn-sm btn-outline-danger ms-auto" onclick="removeItem(${item.id})">Retirer</button>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <p class="fw-bold text-primary">${(item.price * item.quantity).toLocaleString('fr-FR')} FCFA</p>
+                        </div>
+                    </div>
+                `).join('');
+
+                subtotalEl.textContent = total.toLocaleString('fr-FR');
+                totalEl.textContent = total.toLocaleString('fr-FR');
+                checkoutBtn.disabled = false;
+            } catch (error) {
+                console.error('Error displaying cart:', error);
+            }
+        }
+
+        function updateQuantity(productId, change) {
+            try {
+                const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                const item = cart.find(i => i.id === productId);
+                if (item) {
+                    item.quantity = Math.max(1, item.quantity + change);
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    displayCart();
+                    updateCartCount();
+                }
+            } catch (error) {
+                console.error('Error updating quantity:', error);
+            }
+        }
+
+        function removeItem(productId) {
+            try {
+                let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                cart = cart.filter(item => item.id !== productId);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                displayCart();
+                updateCartCount();
+            } catch (error) {
+                console.error('Error removing item:', error);
+            }
+        }
+
+        function proceedToCheckout() {
+            const user = getCurrentUser();
+            if (!user) {
+                alert('Veuillez vous connecter pour passer commande');
+                window.location.href = 'login.html';
+                return;
+            }
+            if (typeof showToast === 'function') {
+                showToast('Fonctionnalité de paiement à venir', 'info');
+            } else {
+                alert('Fonctionnalité de paiement à venir');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            displayCart();
+        });
+    </script>
+</body>
+</html>
